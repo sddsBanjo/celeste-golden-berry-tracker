@@ -27,3 +27,11 @@ export async function dbDisconnect() {
         db = null;
     }
 }
+
+export function getDb() {
+    if (!db) {
+        throw new Error("MongoDB is not connected.");
+    }
+
+    return db;
+}
