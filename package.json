@@ -1,6 +1,13 @@
 {
   "name": "celeste-golden-berry-tracker",
   "description": "API and web application for detailed Celeste golden berry run tracking and statistics",
+  "scripts": {
+    "dev": "npm run docker:up && npm --prefix backend run dev",
+    "start": "npm run docker:up && npm --prefix backend run start",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down -v"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sddsBanjo/celeste-golden-berry-tracker.git"
