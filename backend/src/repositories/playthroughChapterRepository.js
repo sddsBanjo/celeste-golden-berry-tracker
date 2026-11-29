@@ -1,44 +1,60 @@
-const playthroughChapters = [];
-let nextId = 1;
+import { getDb } from "../config/database.js";
+import { getNextSequence } from "./counterRepository.js";
 
-export function getAllByPlaythrough(playthroughId) {
-    return playthroughChapters.filter(
-        (association) => association.playthrough_id === playthroughId
-    );
+const collectionName = "playthrough_chapters";
+
+function getCollection() {
+    return getDb().collection(collectionName);
 }
 
-export function getByPlaythroughAndChapter(playthroughId, chapterId) {
-    return (
-        playthroughChapters.find(
-            (association) =>
-                association.playthrough_id === playthroughId &&
-                association.chapter_id === chapterId
-        ) ?? null
-    );
+function toApiAssociation(document) {
+    if (!document) return null;
+
+    const { _id, ...association } = document;
+    return association;
 }
 
-export function getById(id) {
-    return playthroughChapters.find((association) => association.id === id) ?? null;
+export async function getAllByPlaythrough(playthroughId) {
+    const associations = await getCollection()
+        .find({ playthrough_id: playthroughId })
+        .sort({ id: 1 })
+        .toArray();
+
+    return associations.map(toApiAssociation);
 }
 
-export function create(data) {
+export async function getByPlaythroughAndChapter(playthroughId, chapterId) {
+    const association = await getCollection().findOne({
+        playthrough_id: playthroughId,
+        chapter_id: chapterId
+    });
+
+    return toApiAssociation(association);
+}
+
+export async function getById(id) {
+    const association = await getCollection().findOne({ id });
+    return toApiAssociation(association);
+}
+
+export async function create(data) {
     const newAssociation = {
-        id: nextId++,
+        id: await getNextSequence("playthrough_chapters"),
         playthrough_id: data.playthrough_id,
         chapter_id: data.chapter_id,
         created_at: new Date().toISOString()
     };
-    playthroughChapters.push(newAssociation);
+
+    await getCollection().insertOne({ ...newAssociation });
+
     return newAssociation;
 }
 
-export function remove(playthroughId, chapterId) {
-    const index = playthroughChapters.findIndex(
-        (association) =>
-            association.playthrough_id === playthroughId &&
-            association.chapter_id === chapterId
-    );
-    if (index === -1) return false;
-    playthroughChapters.splice(index, 1);
-    return true;
+export async function remove(playthroughId, chapterId) {
+    const result = await getCollection().deleteOne({
+        playthrough_id: playthroughId,
+        chapter_id: chapterId
+    });
+
+    return result.deletedCount === 1;
 }

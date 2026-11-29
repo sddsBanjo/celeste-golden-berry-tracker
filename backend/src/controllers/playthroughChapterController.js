@@ -12,7 +12,7 @@ export async function getAll(req, res) {
         });
     }
 
-    const associations = playthroughChapterRepository.getAllByPlaythrough(playthroughId);
+    const associations = await playthroughChapterRepository.getAllByPlaythrough(playthroughId);
 
     const chapters = (
         await Promise.all(
@@ -45,14 +45,14 @@ export async function create(req, res) {
         });
     }
 
-    const existing = playthroughChapterRepository.getByPlaythroughAndChapter(playthroughId, chapterId);
+    const existing = await playthroughChapterRepository.getByPlaythroughAndChapter(playthroughId, chapterId);
     if (existing) {
         return res.status(409).json({
             error: `Chapter ${chapterId} is already associated with playthrough ${playthroughId}.`
         });
     }
 
-    const association = playthroughChapterRepository.create({
+    const association = await playthroughChapterRepository.create({
         playthrough_id: playthroughId,
         chapter_id: chapterId
     });
@@ -71,7 +71,7 @@ export async function remove(req, res) {
         });
     }
 
-    const removed = playthroughChapterRepository.remove(playthroughId, chapterId);
+    const removed = await playthroughChapterRepository.remove(playthroughId, chapterId);
     if (!removed) {
         return res.status(404).json({
             error: `Chapter ${chapterId} is not associated with playthrough ${playthroughId}.`

@@ -7,7 +7,10 @@ export function getAll(req, res) {
             ? undefined
             : Number(req.query.playthrough_chapter_id);
 
-    const result = sessionRepository.getAll({ playthrough_chapter_id: playthroughChapterId });
+    const result = sessionRepository.getAll({
+        playthrough_chapter_id: playthroughChapterId
+    });
+
     res.json(result);
 }
 
@@ -24,10 +27,10 @@ export function getById(req, res) {
     res.json(session);
 }
 
-export function create(req, res) {
+export async function create(req, res) {
     const playthroughChapterId = req.body.playthrough_chapter_id;
 
-    const association = playthroughChapterRepository.getById(playthroughChapterId);
+    const association = await playthroughChapterRepository.getById(playthroughChapterId);
     if (!association) {
         return res.status(404).json({
             error: `Couldn't find a playthrough chapter of ID ${playthroughChapterId}.`
