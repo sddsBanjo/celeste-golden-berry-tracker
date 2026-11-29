@@ -2,7 +2,7 @@ import * as playthroughChapterRepository from "../repositories/playthroughChapte
 import * as playthroughRepository from "../repositories/playthroughRepository.js";
 import * as chapterRepository from "../repositories/chapterRepository.js";
 
-export function getAll(req, res) {
+export async function getAll(req, res) {
     const playthroughId = Number(req.params.id);
 
     const playthrough = playthroughRepository.getById(playthroughId);
@@ -14,15 +14,20 @@ export function getAll(req, res) {
 
     const associations = playthroughChapterRepository.getAllByPlaythrough(playthroughId);
 
-    const chapters = associations
-        .map((association) => chapterRepository.getById(association.chapter_id))
+    const chapters = (
+        await Promise.all(
+            associations.map((association) =>
+                chapterRepository.getById(association.chapter_id)
+            )
+        )
+    )
         .filter((chapter) => chapter !== null)
         .sort((a, b) => a.number - b.number || a.side.localeCompare(b.side));
 
     res.json(chapters);
 }
 
-export function create(req, res) {
+export async function create(req, res) {
     const playthroughId = Number(req.params.id);
     const chapterId = Number(req.body.chapter_id);
 
@@ -33,7 +38,7 @@ export function create(req, res) {
         });
     }
 
-    const chapter = chapterRepository.getById(chapterId);
+    const chapter = await chapterRepository.getById(chapterId);
     if (!chapter) {
         return res.status(404).json({
             error: `Couldn't find a chapter of ID ${chapterId}.`
@@ -55,7 +60,7 @@ export function create(req, res) {
     res.status(201).json(association);
 }
 
-export function remove(req, res) {
+export async function remove(req, res) {
     const playthroughId = Number(req.params.id);
     const chapterId = Number(req.params.chapterId);
 

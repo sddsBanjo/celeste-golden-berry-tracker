@@ -1,17 +1,17 @@
 import * as chapterRepository from "../repositories/chapterRepository.js";
 
-export function getAll(req, res) {
+export async function getAll(req, res) {
     const { origin, side } = req.query;
     const number = req.query.number === undefined ? undefined : Number(req.query.number);
 
-    const result = chapterRepository.getAll({ origin, side, number });
+    const result = await chapterRepository.getAll({ origin, side, number });
     res.json(result);
 }
 
-export function getById(req, res) {
+export async function getById(req, res) {
     const id = Number(req.params.id);
 
-    const chapter = chapterRepository.getById(id);
+    const chapter = await chapterRepository.getById(id);
     if (!chapter) {
         return res.status(404).json({
             error: `Couldn't find a chapter of ID ${id}.`
@@ -21,28 +21,28 @@ export function getById(req, res) {
     res.json(chapter);
 }
 
-export function create(req, res) {
+export async function create(req, res) {
     const identifier = req.body.identifier.trim();
     const name = req.body.name.trim();
     const origin = req.body.origin.trim();
     const { number } = req.body;
     const side = req.body.side.trim();
 
-    const existing = chapterRepository.getByIdentifier(identifier);
+    const existing = await chapterRepository.getByIdentifier(identifier);
     if (existing) {
         return res.status(409).json({
             error: `A chapter with identifier '${existing.identifier}' already exists.`
         });
     }
 
-    const newChapter = chapterRepository.create({ identifier, name, origin, number, side });
+    const newChapter = await chapterRepository.create({ identifier, name, origin, number, side });
     res.status(201).json(newChapter);
 }
 
-export function update(req, res) {
+export async function update(req, res) {
     const id = Number(req.params.id);
 
-    const chapter = chapterRepository.getById(id);
+    const chapter = await chapterRepository.getById(id);
     if (!chapter) {
         return res.status(404).json({
             error: `Couldn't find a chapter of ID ${id}.`
@@ -51,14 +51,14 @@ export function update(req, res) {
 
     const identifier = req.body.identifier.trim();
 
-    const existing = chapterRepository.getByIdentifier(identifier, id);
+    const existing = await chapterRepository.getByIdentifier(identifier, id);
     if (existing) {
         return res.status(409).json({
             error: `A chapter with identifier '${existing.identifier}' already exists.`
         });
     }
 
-    const updated = chapterRepository.update(chapter, {
+    const updated = await chapterRepository.update(chapter, {
         identifier,
         name: req.body.name.trim(),
         origin: req.body.origin.trim(),
@@ -69,10 +69,10 @@ export function update(req, res) {
     res.json(updated);
 }
 
-export function remove(req, res) {
+export async function remove(req, res) {
     const id = Number(req.params.id);
 
-    const removed = chapterRepository.remove(id);
+    const removed = await chapterRepository.remove(id);
     if (!removed) {
         return res.status(404).json({
             error: `Couldn't find a chapter of ID ${id}.`
