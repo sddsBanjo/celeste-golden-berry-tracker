@@ -53,3 +53,78 @@ celeste-golden-berry-tracker/
 ## Documentação técnica
 
 - [`backend/docs/api.md`](./backend/docs/api.md) — referência completa dos endpoints
+
+## Desenvolvimento local
+
+### Pré-requisitos
+
+- Node.js e npm
+- Docker Desktop
+
+O MongoDB Community Server não precisa ser instalado separadamente. O Docker Compose inicia o MongoDB em um contêiner.
+
+### Configurar o ambiente
+
+Se ainda não existir, crie `backend/.env` a partir do exemplo:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Para o MongoDB local do Docker Compose, confira se o arquivo `backend/.env` contém:
+
+```env
+PORT=2904
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DATABASE=celeste-gbt
+```
+
+O arquivo `.env` contém configuração local e não deve ser enviado ao Git.
+
+### Iniciar a API e o banco
+
+Na raiz do repositório, execute:
+
+```powershell
+npm run dev
+```
+
+Esse comando inicia o MongoDB em segundo plano e depois inicia a API em modo de desenvolvimento, com reinicialização automática quando os arquivos mudam.
+
+Para iniciar o servidor sem watch — por exemplo, para observar os logs exibidos ao pressionar `Ctrl+C` — execute:
+
+```powershell
+npm start
+```
+
+A API fica disponível em `http://localhost:2904`. Para verificar se está no ar, acesse `http://localhost:2904/api/health`.
+
+### Parar e consultar o MongoDB
+
+Para parar o contêiner preservando os dados:
+
+```powershell
+npm run docker:down
+```
+
+Para acompanhar os logs do MongoDB enquanto ele estiver rodando:
+
+```powershell
+docker compose logs -f mongodb
+```
+
+Para apagar o volume e todos os dados do banco:
+
+```powershell
+npm run docker:reset
+```
+
+**Atenção:** `docker:reset` remove o volume MongoDB, incluindo todos os documentos e os contadores de IDs. O próximo cadastro poderá começar a sequência numérica novamente.
+
+Opcionalmente, conecte o MongoDB Compass usando:
+
+```text
+mongodb://127.0.0.1:27017
+```
+
+O banco usado pela API é `celeste-gbt`. A referência dos endpoints está em [`backend/docs/api.md`](./backend/docs/api.md).

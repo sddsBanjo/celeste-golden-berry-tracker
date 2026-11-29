@@ -1,20 +1,23 @@
 import * as sessionRepository from "../repositories/sessionRepository.js";
 import * as playthroughChapterRepository from "../repositories/playthroughChapterRepository.js";
 
-export function getAll(req, res) {
+export async function getAll(req, res) {
     const playthroughChapterId =
         req.query.playthrough_chapter_id === undefined
             ? undefined
             : Number(req.query.playthrough_chapter_id);
 
-    const result = sessionRepository.getAll({ playthrough_chapter_id: playthroughChapterId });
+    const result = await sessionRepository.getAll({
+        playthrough_chapter_id: playthroughChapterId
+    });
+
     res.json(result);
 }
 
-export function getById(req, res) {
+export async function getById(req, res) {
     const id = Number(req.params.id);
 
-    const session = sessionRepository.getById(id);
+    const session = await sessionRepository.getById(id);
     if (!session) {
         return res.status(404).json({
             error: `Couldn't find a session of ID ${id}.`
@@ -24,17 +27,17 @@ export function getById(req, res) {
     res.json(session);
 }
 
-export function create(req, res) {
+export async function create(req, res) {
     const playthroughChapterId = req.body.playthrough_chapter_id;
 
-    const association = playthroughChapterRepository.getById(playthroughChapterId);
+    const association = await playthroughChapterRepository.getById(playthroughChapterId);
     if (!association) {
         return res.status(404).json({
             error: `Couldn't find a playthrough chapter of ID ${playthroughChapterId}.`
         });
     }
 
-    const newSession = sessionRepository.create({
+    const newSession = await sessionRepository.create({
         playthrough_chapter_id: playthroughChapterId,
         played_at: req.body.played_at,
         duration_seconds: req.body.duration_seconds,
@@ -45,10 +48,10 @@ export function create(req, res) {
     res.status(201).json(newSession);
 }
 
-export function remove(req, res) {
+export async function remove(req, res) {
     const id = Number(req.params.id);
 
-    const removed = sessionRepository.remove(id);
+    const removed = await sessionRepository.remove(id);
     if (!removed) {
         return res.status(404).json({
             error: `Couldn't find a session of ID ${id}.`

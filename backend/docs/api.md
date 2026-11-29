@@ -1,6 +1,10 @@
 # API Reference — Celeste Golden Berry Tracker
 
-> **Status:** em desenvolvimento. Os dados ficam em memória e são perdidos ao reiniciar o servidor. A persistência em MongoDB será adicionada depois.
+> **Status:** em desenvolvimento. Os dados das entidades chapters, playthroughs, associações e sessões são armazenados em MongoDB.
+
+```
+A API usa IDs numéricos gerados por contadores persistidos no MongoDB. As respostas e URLs continuam usando o campo `id` numérico. O MongoDB também mantém o campo interno `_id` em cada documento; ele não é usado nas URLs da API.
+```
 
 Base URL: `http://localhost:PORT/api` (padrão `PORT=2904`, configurável em `.env`).
 

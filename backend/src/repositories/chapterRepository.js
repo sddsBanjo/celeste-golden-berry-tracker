@@ -1,54 +1,95 @@
 import vanillaChapters from "../../database/seed/vanillaChapters.js";
+import { getDb } from "../config/database.js";
+import { getNextSequence } from "./counterRepository.js";
 
-const chapters = [];
-let nextId = 1;
+const collectionName = "chapters";
+const caseInsensitive = { locale: "en", strength: 2 };
 
-export function getAll({ origin, side, number } = {}) {
-    return chapters.filter((chapter) =>
-        (origin === undefined || chapter.origin.toLowerCase() === origin.toLowerCase()) &&
-        (side === undefined || chapter.side.toLowerCase() === side.toLowerCase()) &&
-        (number === undefined || chapter.number === number)
-    );
+function getCollection() {
+    return getDb().collection(collectionName);
 }
 
-export function getById(id) {
-    return chapters.find((chapter) => chapter.id === id) ?? null;
-}
+function toApiChapter(document) {
+    if (!document) return null;
 
-export function getByIdentifier(identifier, exceptionId) {
-    return (
-        chapters.find(
-            (chapter) =>
-                chapter.identifier.toLowerCase() === identifier.toLowerCase() &&
-                chapter.id !== exceptionId
-        ) ?? null
-    );
-}
-
-export function create(data) {
-    const newChapter = {
-        id: nextId++,
-        ...data,
-        created_at: new Date().toISOString()
-    };
-    chapters.push(newChapter);
-    return newChapter;
-}
-
-export function update(chapter, data) {
-    chapter.identifier = data.identifier;
-    chapter.name = data.name;
-    chapter.origin = data.origin;
-    chapter.number = data.number;
-    chapter.side = data.side;
+    const { _id, ...chapter } = document;
     return chapter;
 }
 
-export function remove(id) {
-    const index = chapters.findIndex((chapter) => chapter.id === id);
-    if (index === -1) return false;
-    chapters.splice(index, 1);
-    return true;
+export async function getAll({ origin, side, number } = {}) {
+    const query = {};
+
+    if (origin !== undefined) query.origin = origin;
+    if (side !== undefined) query.side = side;
+    if (number !== undefined) query.number = number;
+
+    const chapters = await getCollection()
+        .find(query, { collation: caseInsensitive })
+        .sort({ id: 1 })
+        .toArray();
+
+    return chapters.map(toApiChapter);
+}
+
+export async function getById(id) {
+    const chapter = await getCollection().findOne({ id });
+    return toApiChapter(chapter);
+}
+
+export async function getByIdentifier(identifier, exceptionId) {
+    const query = { identifier };
+
+    if (exceptionId !== undefined) {
+        query.id = { $ne: exceptionId };
+    }
+
+    const chapter = await getCollection().findOne(query, {
+        collation: caseInsensitive
+    });
+
+    return toApiChapter(chapter);
+}
+
+export async function create(data) {
+    const newChapter = {
+        id: await getNextSequence("chapters"),
+        identifier: data.identifier,
+        name: data.name,
+        origin: data.origin,
+        number: data.number,
+        side: data.side,
+        created_at: new Date().toISOString()
+    };
+
+    await getCollection().insertOne({ ...newChapter });
+
+    return newChapter;
+}
+
+export async function update(chapter, data) {
+    const result = await getCollection().updateOne(
+        { id: chapter.id },
+        {
+            $set: {
+                identifier: data.identifier,
+                name: data.name,
+                origin: data.origin,
+                number: data.number,
+                side: data.side
+            }
+        }
+    );
+
+    if (result.matchedCount === 0) {
+        return null;
+    }
+
+    return getById(chapter.id);
+}
+
+export async function remove(id) {
+    const result = await getCollection().deleteOne({ id });
+    return result.deletedCount === 1;
 }
 
 export function buildVanillaChapters() {

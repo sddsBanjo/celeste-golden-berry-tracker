@@ -1,21 +1,42 @@
-const sessions = [];
-let nextId = 1;
+import { getDb } from "../config/database.js";
+import { getNextSequence } from "./counterRepository.js";
 
-export function getAll({ playthrough_chapter_id } = {}) {
-    return sessions.filter(
-        (session) =>
-            playthrough_chapter_id === undefined ||
-            session.playthrough_chapter_id === playthrough_chapter_id
-    );
+const collectionName = "sessions";
+
+function getCollection() {
+    return getDb().collection(collectionName);
 }
 
-export function getById(id) {
-    return sessions.find((session) => session.id === id) ?? null;
+function toApiSession(document) {
+    if (!document) return null;
+
+    const { _id, ...session } = document;
+    return session;
 }
 
-export function create(data) {
+export async function getAll({ playthrough_chapter_id } = {}) {
+    const query = {};
+
+    if (playthrough_chapter_id !== undefined) {
+        query.playthrough_chapter_id = playthrough_chapter_id;
+    }
+
+    const sessions = await getCollection()
+        .find(query)
+        .sort({ id: 1 })
+        .toArray();
+
+    return sessions.map(toApiSession);
+}
+
+export async function getById(id) {
+    const session = await getCollection().findOne({ id });
+    return toApiSession(session);
+}
+
+export async function create(data) {
     const newSession = {
-        id: nextId++,
+        id: await getNextSequence("sessions"),
         playthrough_chapter_id: data.playthrough_chapter_id,
         played_at: data.played_at,
         duration_seconds: data.duration_seconds,
@@ -23,13 +44,13 @@ export function create(data) {
         completed: data.completed,
         created_at: new Date().toISOString()
     };
-    sessions.push(newSession);
+
+    await getCollection().insertOne({ ...newSession });
+
     return newSession;
 }
 
-export function remove(id) {
-    const index = sessions.findIndex((session) => session.id === id);
-    if (index === -1) return false;
-    sessions.splice(index, 1);
-    return true;
+export async function remove(id) {
+    const result = await getCollection().deleteOne({ id });
+    return result.deletedCount === 1;
 }
