@@ -1,34 +1,65 @@
-const playthroughs = [];
-let nextId = 1;
+import { getDb } from "../config/database.js";
+import { getNextSequence } from "./counterRepository.js";
 
-export function getAll() {
-    return playthroughs;
+const collectionName = "playthroughs";
+
+function getCollection() {
+    return getDb().collection(collectionName);
 }
 
-export function getById(id) {
-    return playthroughs.find((playthrough) => playthrough.id === id) ?? null;
+function toApiPlaythrough(document) {
+    if (!document) return null;
+
+    const { _id, ...playthrough } = document;
+    return playthrough;
 }
 
-export function create(data) {
+export async function getAll() {
+    const playthroughs = await getCollection()
+        .find({})
+        .sort({ id: 1 })
+        .toArray();
+
+    return playthroughs.map(toApiPlaythrough);
+}
+
+export async function getById(id) {
+    const playthrough = await getCollection().findOne({ id });
+    return toApiPlaythrough(playthrough);
+}
+
+export async function create(data) {
     const newPlaythrough = {
-        id: nextId++,
+        id: await getNextSequence("playthroughs"),
         name: data.name,
         description: data.description,
         created_at: new Date().toISOString()
     };
-    playthroughs.push(newPlaythrough);
+
+    await getCollection().insertOne({ ...newPlaythrough });
+
     return newPlaythrough;
 }
 
-export function update(playthrough, data) {
-    playthrough.name = data.name;
-    playthrough.description = data.description;
-    return playthrough;
+export async function update(playthrough, data) {
+    const result = await getCollection().updateOne(
+        { id: playthrough.id },
+        {
+            $set: {
+                name: data.name,
+                description: data.description
+            }
+        }
+    );
+
+    if (result.matchedCount === 0) {
+        return null;
+    }
+
+    return getById(playthrough.id);
 }
 
-export function remove(id) {
-    const index = playthroughs.findIndex((playthrough) => playthrough.id === id);
-    if (index === -1) return false;
-    playthroughs.splice(index, 1);
-    return true;
+export async function remove(id) {
+    const result = await getCollection().deleteOne({ id });
+    return result.deletedCount === 1;
 }

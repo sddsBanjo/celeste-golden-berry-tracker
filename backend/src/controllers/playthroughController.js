@@ -1,35 +1,36 @@
 import * as playthroughRepository from "../repositories/playthroughRepository.js";
 
-export function getAll(req, res) {
-    res.json(playthroughRepository.getAll());
+export async function getAll(req, res) {
+    const playthroughs = await playthroughRepository.getAll();
+    res.json(playthroughs);
 }
 
-export function getById(req, res) {
+export async function getById(req, res) {
     const id = Number(req.params.id);
 
-    const result = playthroughRepository.getById(id);
-    if (!result) {
+    const playthrough = await playthroughRepository.getById(id);
+    if (!playthrough) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${id}.`
         });
     }
 
-    res.json(result);
+    res.json(playthrough);
 }
 
-export function create(req, res) { 
+export async function create(req, res) {
     const name = req.body.name.trim();
     const description = (req.body.description ?? "").trim();
 
-    const newPlaythrough = playthroughRepository.create({ name, description });
+    const newPlaythrough = await playthroughRepository.create({name, description});
 
     res.status(201).json(newPlaythrough);
 }
 
-export function update(req, res) {
+export async function update(req, res) {
     const id = Number(req.params.id);
 
-    const playthrough = playthroughRepository.getById(id);
+    const playthrough = await playthroughRepository.getById(id);
     if (!playthrough) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${id}.`
@@ -39,18 +40,20 @@ export function update(req, res) {
     const name = req.body.name.trim();
     const description = (req.body.description ?? "").trim();
 
-    const updated = playthroughRepository.update(playthrough, {
-        name,
-        description
-    });
+    const updated = await playthroughRepository.update(playthrough, {name, description});
+    if (!updated) {
+        return res.status(404).json({
+            error: `Couldn't find a playthrough of ID ${id}.`
+        });
+    }
 
     res.json(updated);
 }
 
-export function remove(req, res) {
+export async function remove(req, res) {
     const id = Number(req.params.id);
 
-    const removed = playthroughRepository.remove(id);
+    const removed = await playthroughRepository.remove(id);
     if (!removed) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${id}.`

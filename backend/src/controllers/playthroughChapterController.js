@@ -5,7 +5,7 @@ import * as chapterRepository from "../repositories/chapterRepository.js";
 export async function getAll(req, res) {
     const playthroughId = Number(req.params.id);
 
-    const playthrough = playthroughRepository.getById(playthroughId);
+    const playthrough = await playthroughRepository.getById(playthroughId);
     if (!playthrough) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${playthroughId}.`
@@ -31,7 +31,7 @@ export async function create(req, res) {
     const playthroughId = Number(req.params.id);
     const chapterId = Number(req.body.chapter_id);
 
-    const playthrough = playthroughRepository.getById(playthroughId);
+    const playthrough = await playthroughRepository.getById(playthroughId);
     if (!playthrough) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${playthroughId}.`
@@ -64,7 +64,7 @@ export async function remove(req, res) {
     const playthroughId = Number(req.params.id);
     const chapterId = Number(req.params.chapterId);
 
-    const playthrough = playthroughRepository.getById(playthroughId);
+    const playthrough = await playthroughRepository.getById(playthroughId);
     if (!playthrough) {
         return res.status(404).json({
             error: `Couldn't find a playthrough of ID ${playthroughId}.`
