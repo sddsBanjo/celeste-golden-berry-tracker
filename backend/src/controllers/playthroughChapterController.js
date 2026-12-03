@@ -16,9 +16,12 @@ export async function getAll(req, res) {
 
     const chapters = (
         await Promise.all(
-            associations.map((association) =>
-                chapterRepository.getById(association.chapter_id)
-            )
+            associations.map(async (association) => {
+                const chapter = await chapterRepository.getById(association.chapter_id);
+                if (!chapter) return null;
+
+                return { ...chapter, playthrough_chapter_id: association.id };
+            })
         )
     )
         .filter((chapter) => chapter !== null)
