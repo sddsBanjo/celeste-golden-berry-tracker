@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { listChapters } from '../../api'
+import { createChapter, listChapters } from '../../api'
 import { StatusMessage } from '../StatusMessage'
 import { ChapterCard } from './ChapterCard'
+import { ChapterForm } from './ChapterForm'
 
 export function ChaptersPage() {
   const [chapters, setChapters] = useState([])
@@ -28,22 +29,34 @@ export function ChaptersPage() {
     return () => controller.abort()
   }, [])
 
+  async function handleCreate(payload) {
+    const created = await createChapter(payload)
+    // Atualiza a lista pelo estado, sem refazer o GET
+    setChapters((current) => [...current, created])
+  }
+
   return (
-    <section className="panel">
-      <h2>Capítulos</h2>
-      <StatusMessage
-        loading={loading}
-        error={error}
-        empty={chapters.length === 0}
-        emptyText="Nenhum capítulo cadastrado."
-      />
-      {!loading && !error && (
-        <ul className="cards">
-          {chapters.map((chapter) => (
-            <ChapterCard key={chapter.id} chapter={chapter} />
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="layout">
+      <aside className="panel">
+        <ChapterForm onSubmit={handleCreate} />
+      </aside>
+
+      <section className="panel">
+        <h2>Capítulos</h2>
+        <StatusMessage
+          loading={loading}
+          error={error}
+          empty={chapters.length === 0}
+          emptyText="Nenhum capítulo cadastrado."
+        />
+        {!loading && !error && (
+          <ul className="cards">
+            {chapters.map((chapter) => (
+              <ChapterCard key={chapter.id} chapter={chapter} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }
