@@ -1,5 +1,6 @@
 import express, { Router } from "express";
 import { dbConnect, dbDisconnect } from "./config/database.js";
+import { cors } from "./middlewares/cors.js";
 import { notFoundHandler } from "./middlewares/errorHandler.js";
 import chapterRoutes from "./routes/chapterRoutes.js";
 import playthroughRoutes from "./routes/playthroughRoutes.js";
@@ -13,6 +14,7 @@ process.loadEnvFile();
 
 const app = express();
 const port = process.env.PORT || 3000;
+app.use(cors);
 app.use(express.json());
 
 const apiRouter = Router();

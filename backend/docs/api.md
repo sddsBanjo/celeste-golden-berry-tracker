@@ -31,6 +31,10 @@ Todas as requisições e respostas usam JSON. Requisições com body devem envia
 Content-Type: application/json
 ```
 
+### CORS
+
+A API aceita requisições do frontend em `http://localhost:5173` (servidor de desenvolvimento do Vite). A origem pode ser alterada pela variável `CORS_ORIGIN` no `.env`. Métodos liberados: `GET`, `POST`, `PUT`, `DELETE` e `OPTIONS` (preflight, respondido com `204`).
+
 ### Campos de texto
 
 Campos de texto (`identifier`, `name`, `origin`, `side`, `description`) têm os espaços das pontas removidos (`trim`) antes de serem armazenados.
