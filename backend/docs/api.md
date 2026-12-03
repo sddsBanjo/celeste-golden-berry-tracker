@@ -31,6 +31,10 @@ Todas as requisições e respostas usam JSON. Requisições com body devem envia
 Content-Type: application/json
 ```
 
+### CORS
+
+A API aceita requisições do frontend em `http://localhost:5173` (servidor de desenvolvimento do Vite). A origem pode ser alterada pela variável `CORS_ORIGIN` no `.env`. Métodos liberados: `GET`, `POST`, `PUT`, `DELETE` e `OPTIONS` (preflight, respondido com `204`).
+
 ### Campos de texto
 
 Campos de texto (`identifier`, `name`, `origin`, `side`, `description`) têm os espaços das pontas removidos (`trim`) antes de serem armazenados.
@@ -403,6 +407,12 @@ Content-Type: application/json
 
 Lista os **chapters completos** (não as associações cruas) vinculados à playthrough `:id`, ordenados por `number` e depois `side` (ex.: `1A, 1B, 1C, 2A...`).
 
+Cada chapter vem acrescido do campo `playthrough_chapter_id`: o `id` da associação entre a playthrough e o chapter. É esse valor que deve ser enviado em `POST /api/sessions` e usado no filtro `GET /api/sessions?playthrough_chapter_id=`.
+
+| Campo extra | Tipo | Descrição |
+|---|---|---|
+| `playthrough_chapter_id` | integer | ID da associação playthrough↔chapter |
+
 **Resposta `200`**
 
 ```json
@@ -414,7 +424,8 @@ Lista os **chapters completos** (não as associações cruas) vinculados à play
     "origin": "Celeste",
     "number": 1,
     "side": "A",
-    "created_at": "2026-09-20T14:05:02.599Z"
+    "created_at": "2026-09-20T14:05:02.599Z",
+    "playthrough_chapter_id": 1
   }
 ]
 ```
