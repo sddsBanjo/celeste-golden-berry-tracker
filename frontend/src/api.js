@@ -100,6 +100,7 @@ export const deleteChapter = (id) => apiDelete(`/chapters/${id}`)
 
 // Playthroughs
 export const listPlaythroughs = (opcoes) => apiGet('/playthroughs', opcoes)
+export const getPlaythrough = (id, opcoes) => apiGet(`/playthroughs/${id}`, opcoes)
 export const createPlaythrough = (dados) => apiPost('/playthroughs', dados)
 export const updatePlaythrough = (id, dados) => apiPut(`/playthroughs/${id}`, dados)
 export const deletePlaythrough = (id) => apiDelete(`/playthroughs/${id}`)
