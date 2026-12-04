@@ -7,6 +7,7 @@ import {
   removePlaythroughChapter
 } from '../../api'
 import { StatusMessage } from '../StatusMessage'
+import { ChapterSessions } from '../sessions/ChapterSessions'
 
 function sortChapters(chapters) {
   return [...chapters].sort((a, b) => a.number - b.number || a.side.localeCompare(b.side))
@@ -20,6 +21,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
   const [error, setError] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [chapterToAdd, setChapterToAdd] = useState('')
+  const [selectedId, setSelectedId] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -49,6 +51,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
   }, [playthroughId])
 
   const available = catalog.filter((c) => !chapters.some((assoc) => assoc.id === c.id))
+  const selected = chapters.find((c) => c.id === selectedId) ?? null
 
   async function handleAdd(e) {
     e.preventDefault()
@@ -73,6 +76,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
       setActionError(null)
       await removePlaythroughChapter(playthroughId, chapter.id)
       setChapters((current) => current.filter((c) => c.id !== chapter.id))
+      if (selectedId === chapter.id) setSelectedId(null)
     } catch (err) {
       setActionError(err.message)
     }
@@ -121,7 +125,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
         <ul className="cards">
           {chapters.map((chapter) => {
             return (
-              <li key={chapter.id} className="card">
+              <li key={chapter.id} className={`card ${selectedId === chapter.id ? 'selected' : ''}`}>
                 <div>
                   <span className={`side side-${chapter.side}`}>{chapter.side}</span>{' '}
                   <strong>Capítulo {chapter.number}</strong>
@@ -129,6 +133,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
                 <h3>{chapter.name}</h3>
                 <p>{chapter.origin}</p>
                 <div className="actions">
+                  <button className="primary" onClick={() => setSelectedId(chapter.id)}>Sessões</button>
                   <button className="danger" onClick={() => handleRemove(chapter)}>Remover</button>
                 </div>
               </li>
@@ -137,6 +142,12 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
         </ul>
       </div>
 
+      {selected && (
+        <ChapterSessions
+          key={selected.playthrough_chapter_id}
+          chapter={selected}
+        />
+      )}
     </>
   )
 }

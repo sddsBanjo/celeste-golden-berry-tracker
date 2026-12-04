@@ -114,6 +114,7 @@ export const removePlaythroughChapter = (playthroughId, chapterId) =>
   apiDelete(`/playthroughs/${playthroughId}/chapters/${chapterId}`)
 
 // Sessions
-export const listSessions = (opcoes) => apiGet('/sessions', opcoes)
+export const listSessions = (filtros, opcoes) => apiGet(`/sessions${montarQuery(filtros)}`, opcoes)
+export const getSession = (id) => apiGet(`/sessions/${id}`)
 export const createSession = (dados) => apiPost('/sessions', dados)
 export const deleteSession = (id) => apiDelete(`/sessions/${id}`)
