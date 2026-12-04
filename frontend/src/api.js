@@ -100,6 +100,7 @@ export const deleteChapter = (id) => apiDelete(`/chapters/${id}`)
 
 // Playthroughs
 export const listPlaythroughs = (opcoes) => apiGet('/playthroughs', opcoes)
+export const getPlaythrough = (id, opcoes) => apiGet(`/playthroughs/${id}`, opcoes)
 export const createPlaythrough = (dados) => apiPost('/playthroughs', dados)
 export const updatePlaythrough = (id, dados) => apiPut(`/playthroughs/${id}`, dados)
 export const deletePlaythrough = (id) => apiDelete(`/playthroughs/${id}`)
@@ -113,6 +114,7 @@ export const removePlaythroughChapter = (playthroughId, chapterId) =>
   apiDelete(`/playthroughs/${playthroughId}/chapters/${chapterId}`)
 
 // Sessions
-export const listSessions = (opcoes) => apiGet('/sessions', opcoes)
+export const listSessions = (filtros, opcoes) => apiGet(`/sessions${montarQuery(filtros)}`, opcoes)
+export const getSession = (id) => apiGet(`/sessions/${id}`)
 export const createSession = (dados) => apiPost('/sessions', dados)
 export const deleteSession = (id) => apiDelete(`/sessions/${id}`)
