@@ -80,6 +80,7 @@ export function apiDelete(caminho, opcoes = {}) {
 export const listChapters = (opcoes) => apiGet('/chapters', opcoes)
 export const createChapter = (dados) => apiPost('/chapters', dados)
 export const updateChapter = (id, dados) => apiPut(`/chapters/${id}`, dados)
+export const getChapter = (id) => apiGet(`/chapters/${id}`)
 export const deleteChapter = (id) => apiDelete(`/chapters/${id}`)
 
 // Playthroughs
