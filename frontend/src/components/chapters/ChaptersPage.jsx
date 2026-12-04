@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { createChapter, deleteChapter, getChapter, listChapters, updateChapter } from '../../api'
+import { filterChapters } from '../../utils/chapters'
+import { SearchBar } from '../SearchBar'
 import { StatusMessage } from '../StatusMessage'
 import { ChapterCard } from './ChapterCard'
+import { ChapterFilters } from './ChapterFilters'
 import { ChapterForm } from './ChapterForm'
 
 export function ChaptersPage() {
@@ -10,6 +13,8 @@ export function ChaptersPage() {
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const [filters, setFilters] = useState({})
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -18,7 +23,7 @@ export function ChaptersPage() {
       try {
         setLoading(true)
         setError(null)
-        const data = await listChapters({ signal: controller.signal })
+        const data = await listChapters(filters, { signal: controller.signal })
         setChapters(data)
       } catch (e) {
         if (e.name !== 'AbortError') setError(e.message)
@@ -29,7 +34,10 @@ export function ChaptersPage() {
 
     load()
     return () => controller.abort()
-  }, [])
+  }, [filters])
+
+  // Busca feita no cliente, sem nova requisição
+  const visibleChapters = filterChapters(chapters, search)
 
   async function handleSubmit(payload) {
     if (editing) {
@@ -73,16 +81,23 @@ export function ChaptersPage() {
 
       <section className="panel">
         <h2>Capítulos</h2>
+        <ChapterFilters onApply={setFilters} />
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          label="Buscar na lista"
+          placeholder="Nome, identificador ou origem"
+        />
         {actionError && <p className="form-error" role="alert">{actionError}</p>}
         <StatusMessage
           loading={loading}
           error={error}
-          empty={chapters.length === 0}
-          emptyText="Nenhum capítulo cadastrado."
+          empty={visibleChapters.length === 0}
+          emptyText={chapters.length === 0 ? 'Nenhum capítulo encontrado.' : 'Nenhum capítulo corresponde à busca.'}
         />
         {!loading && !error && (
           <ul className="cards">
-            {chapters.map((chapter) => (
+            {visibleChapters.map((chapter) => (
               <ChapterCard
                 key={chapter.id}
                 chapter={chapter}

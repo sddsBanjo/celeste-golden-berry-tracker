@@ -76,8 +76,20 @@ export function apiDelete(caminho, opcoes = {}) {
   return requisicao(caminho, { method: 'DELETE', ...opcoes })
 }
 
+// Monta a query string ignorando filtros vazios
+function montarQuery(filtros = {}) {
+  const params = new URLSearchParams()
+  for (const [chave, valor] of Object.entries(filtros)) {
+    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
+      params.set(chave, String(valor).trim())
+    }
+  }
+  const query = params.toString()
+  return query ? `?${query}` : ''
+}
+
 // Chapters
-export const listChapters = (opcoes) => apiGet('/chapters', opcoes)
+export const listChapters = (filtros, opcoes) => apiGet(`/chapters${montarQuery(filtros)}`, opcoes)
 export const createChapter = (dados) => apiPost('/chapters', dados)
 export const updateChapter = (id, dados) => apiPut(`/chapters/${id}`, dados)
 export const getChapter = (id) => apiGet(`/chapters/${id}`)

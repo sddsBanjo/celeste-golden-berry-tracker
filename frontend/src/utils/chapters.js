@@ -33,3 +33,20 @@ export function toChapterPayload(values) {
     side: values.side.trim().toUpperCase()
   }
 }
+
+function normalize(text) {
+  return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+// Filtra a lista no cliente pelo nome, identificador ou origem (sem nova requisição)
+export function filterChapters(chapters, term) {
+  const search = normalize(term)
+  if (!search) return chapters
+  return chapters.filter((chapter) =>
+    [chapter.name, chapter.identifier, chapter.origin].some((field) => normalize(field).includes(search))
+  )
+}
