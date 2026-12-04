@@ -3,7 +3,8 @@
   "description": "Backend API for the Celeste golden berry tracker",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed": "node database/seed/seed.js"
   },
   "author": "SDDS Banjo",
   "type": "module",
