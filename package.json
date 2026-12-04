@@ -2,8 +2,14 @@
   "name": "celeste-golden-berry-tracker",
   "description": "API and web application for detailed Celeste golden berry run tracking and statistics",
   "scripts": {
-    "dev": "npm run docker:up && npm --prefix backend run dev",
+    "postinstall": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "node scripts/dev.js",
+    "dev:api": "npm run docker:up && npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
     "start": "npm run docker:up && npm --prefix backend run start",
+    "seed": "npm run docker:up && npm --prefix backend run seed",
+    "test": "npm --prefix frontend test",
+    "build": "npm --prefix frontend run build",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:reset": "docker compose down -v"
