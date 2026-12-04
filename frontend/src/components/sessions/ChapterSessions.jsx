@@ -3,6 +3,7 @@ import { createSession, deleteSession, listSessions } from '../../api'
 import { StatusMessage } from '../StatusMessage'
 import { SessionForm } from './SessionForm'
 import { SessionList } from './SessionList'
+import { StatsPanel } from './StatsPanel'
 
 // Sessões de um capítulo dentro de uma playthrough (filtradas pela associação)
 export function ChapterSessions({ chapter, onCreated, onDeleted }) {
@@ -62,6 +63,7 @@ export function ChapterSessions({ chapter, onCreated, onDeleted }) {
           <SessionForm playthroughChapterId={chapter.playthrough_chapter_id} onSubmit={handleCreate} />
         </div>
         <div className="panel">
+          <StatsPanel sessions={sessions} />
           {actionError && <p className="form-error" role="alert">{actionError}</p>}
           <StatusMessage
             loading={loading}

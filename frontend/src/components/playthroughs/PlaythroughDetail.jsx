@@ -4,10 +4,13 @@ import {
   getPlaythrough,
   listChapters,
   listPlaythroughChapters,
+  listSessions,
   removePlaythroughChapter
 } from '../../api'
+import { groupByAssociation, hasGolden } from '../../utils/stats'
 import { StatusMessage } from '../StatusMessage'
 import { ChapterSessions } from '../sessions/ChapterSessions'
+import { StatsPanel } from '../sessions/StatsPanel'
 
 function sortChapters(chapters) {
   return [...chapters].sort((a, b) => a.number - b.number || a.side.localeCompare(b.side))
@@ -17,6 +20,7 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
   const [playthrough, setPlaythrough] = useState(null)
   const [chapters, setChapters] = useState([])
   const [catalog, setCatalog] = useState([])
+  const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [actionError, setActionError] = useState(null)
@@ -31,14 +35,16 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
       try {
         setLoading(true)
         setError(null)
-        const [playthroughData, chaptersData, catalogData] = await Promise.all([
+        const [playthroughData, chaptersData, catalogData, sessionsData] = await Promise.all([
           getPlaythrough(playthroughId, opcoes),
           listPlaythroughChapters(playthroughId, opcoes),
-          listChapters({}, opcoes)
+          listChapters({}, opcoes),
+          listSessions({}, opcoes)
         ])
         setPlaythrough(playthroughData)
         setChapters(chaptersData)
         setCatalog(catalogData)
+        setSessions(sessionsData)
       } catch (e) {
         if (e.name !== 'AbortError') setError(e.message)
       } finally {
@@ -50,6 +56,10 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
     return () => controller.abort()
   }, [playthroughId])
 
+  const sessionsByAssociation = groupByAssociation(sessions)
+  const associationIds = chapters.map((c) => c.playthrough_chapter_id)
+  const playthroughSessions = sessions.filter((s) => associationIds.includes(s.playthrough_chapter_id))
+  const goldens = chapters.filter((c) => hasGolden(sessionsByAssociation[c.playthrough_chapter_id] ?? [])).length
   const available = catalog.filter((c) => !chapters.some((assoc) => assoc.id === c.id))
   const selected = chapters.find((c) => c.id === selectedId) ?? null
 
@@ -101,6 +111,10 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
           </div>
           <button onClick={onBack}>← Voltar</button>
         </div>
+        <p className="berry obtained">
+          🍓 {goldens} de {chapters.length} Golden Berries obtidas
+        </p>
+        <StatsPanel sessions={playthroughSessions} />
 
         <form className="toolbar" onSubmit={handleAdd}>
           <div className="field">
@@ -120,18 +134,28 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
         </form>
         {actionError && <p className="form-error" role="alert">{actionError}</p>}
 
-        <h3>Capítulos da playthrough</h3>
+        <h3>Journal</h3>
         <StatusMessage empty={chapters.length === 0} emptyText="Nenhum capítulo associado a esta playthrough." />
         <ul className="cards">
           {chapters.map((chapter) => {
+            const chapterSessions = sessionsByAssociation[chapter.playthrough_chapter_id] ?? []
+            const golden = hasGolden(chapterSessions)
             return (
-              <li key={chapter.id} className={`card ${selectedId === chapter.id ? 'selected' : ''}`}>
+              <li
+                key={chapter.id}
+                className={`card ${golden ? 'golden' : ''} ${selectedId === chapter.id ? 'selected' : ''}`}
+              >
                 <div>
                   <span className={`side side-${chapter.side}`}>{chapter.side}</span>{' '}
                   <strong>Capítulo {chapter.number}</strong>
                 </div>
                 <h3>{chapter.name}</h3>
-                <p>{chapter.origin}</p>
+                <span className={`berry ${golden ? 'obtained' : ''}`}>
+                  {golden ? '🍓 Golden obtida' : 'Golden não obtida'}
+                </span>
+                <p>
+                  {chapterSessions.length} sessões · {chapterSessions.reduce((sum, s) => sum + s.deaths, 0)} mortes
+                </p>
                 <div className="actions">
                   <button className="primary" onClick={() => setSelectedId(chapter.id)}>Sessões</button>
                   <button className="danger" onClick={() => handleRemove(chapter)}>Remover</button>
@@ -146,6 +170,8 @@ export function PlaythroughDetail({ playthroughId, onBack }) {
         <ChapterSessions
           key={selected.playthrough_chapter_id}
           chapter={selected}
+          onCreated={(created) => setSessions((current) => [...current, created])}
+          onDeleted={(deleted) => setSessions((current) => current.filter((s) => s.id !== deleted.id))}
         />
       )}
     </>
