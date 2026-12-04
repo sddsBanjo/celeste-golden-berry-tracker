@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { Header } from './components/Header'
 import { ChaptersPage } from './components/chapters/ChaptersPage'
 
 function App() {
+  // Navegação simples por estado (sem bibliotecas de rota)
+  const [view, setView] = useState('chapters')
+
   return (
     <>
-      <Header />
+      <Header view={view} onNavigate={setView} />
       <main className="container">
-        <ChaptersPage />
+        {view === 'chapters' && <ChaptersPage />}
       </main>
     </>
   )

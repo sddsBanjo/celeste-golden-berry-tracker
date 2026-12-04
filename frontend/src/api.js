@@ -76,6 +76,9 @@ export function apiDelete(caminho, opcoes = {}) {
   return requisicao(caminho, { method: 'DELETE', ...opcoes })
 }
 
+// Health
+export const getHealth = (opcoes) => apiGet('/health', opcoes)
+
 // Monta a query string ignorando filtros vazios
 function montarQuery(filtros = {}) {
   const params = new URLSearchParams()
