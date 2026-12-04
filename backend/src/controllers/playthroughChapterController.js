@@ -1,6 +1,7 @@
 import * as playthroughChapterRepository from "../repositories/playthroughChapterRepository.js";
 import * as playthroughRepository from "../repositories/playthroughRepository.js";
 import * as chapterRepository from "../repositories/chapterRepository.js";
+import * as sessionRepository from "../repositories/sessionRepository.js";
 
 export async function getAll(req, res) {
     const playthroughId = Number(req.params.id);
@@ -74,12 +75,16 @@ export async function remove(req, res) {
         });
     }
 
-    const removed = await playthroughChapterRepository.remove(playthroughId, chapterId);
-    if (!removed) {
+    const association = await playthroughChapterRepository.getByPlaythroughAndChapter(playthroughId, chapterId);
+    if (!association) {
         return res.status(404).json({
             error: `Chapter ${chapterId} is not associated with playthrough ${playthroughId}.`
         });
     }
+
+    // Cascade: remove the association's sessions
+    await sessionRepository.removeByPlaythroughChapters([association.id]);
+    await playthroughChapterRepository.remove(playthroughId, chapterId);
 
     res.status(204).send();
 }

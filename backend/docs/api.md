@@ -43,6 +43,16 @@ Campos de texto (`identifier`, `name`, `origin`, `side`, `description`) têm os 
 
 Campos de data (`played_at`, `created_at`) usam o formato ISO 8601 em UTC, ex.: `2026-10-01T14:30:00.000Z`.
 
+### Exclusão em cascata
+
+O MongoDB não tem chaves estrangeiras nem `ON DELETE CASCADE`, então a API faz a cascata manualmente para não deixar documentos órfãos:
+
+| Ao remover | Também remove |
+|---|---|
+| Chapter | Suas associações em todas as playthroughs e as sessões delas |
+| Playthrough | Suas associações e as sessões delas |
+| Associação (playthrough ↔ chapter) | As sessões dela |
+
 ### Identificadores (`:id`)
 
 Todo parâmetro de rota `:id` (e `:chapterId`) deve ser um **inteiro positivo**. IDs não são reaproveitados após uma exclusão (comportamento equivalente a um auto-increment).
@@ -224,15 +234,13 @@ Substitui todos os campos de um chapter existente. Mesmo formato de body do POST
 
 ### `DELETE /api/chapters/:id`
 
-Remove um chapter.
+Remove um chapter e, em cascata, todas as suas associações em `playthrough_chapters` (em qualquer playthrough) e as sessões dessas associações.
 
 **Respostas**
 
 - `204 No Content`
 - `404 Not Found` — chapter não existe.
 - `400 Bad Request` — `:id` inválido.
-
-> Remover um chapter não remove automaticamente suas associações em `playthrough_chapters` (ver seção seguinte).
 
 ---
 
@@ -326,6 +334,8 @@ Substitui `name` e `description`. Mesmo formato de body do POST. `id` e `created
 ---
 
 ### `DELETE /api/playthroughs/:id`
+
+Remove uma playthrough e, em cascata, suas associações em `playthrough_chapters` e as sessões dessas associações. Os chapters não são apagados.
 
 **Respostas**
 
@@ -440,7 +450,7 @@ Cada chapter vem acrescido do campo `playthrough_chapter_id`: o `id` da associa�
 
 ### `DELETE /api/playthroughs/:id/chapters/:chapterId`
 
-Remove a associação entre a playthrough `:id` e o chapter `:chapterId`. **Não apaga o chapter em si**, apenas o vínculo.
+Remove a associação entre a playthrough `:id` e o chapter `:chapterId`. **Não apaga o chapter em si**, apenas o vínculo — e, em cascata, as sessões registradas nessa associação.
 
 **Path params**
 

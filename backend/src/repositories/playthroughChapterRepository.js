@@ -23,6 +23,15 @@ export async function getAllByPlaythrough(playthroughId) {
     return associations.map(toApiAssociation);
 }
 
+export async function getAllByChapter(chapterId) {
+    const associations = await getCollection()
+        .find({ chapter_id: chapterId })
+        .sort({ id: 1 })
+        .toArray();
+
+    return associations.map(toApiAssociation);
+}
+
 export async function getByPlaythroughAndChapter(playthroughId, chapterId) {
     const association = await getCollection().findOne({
         playthrough_id: playthroughId,
@@ -57,4 +66,11 @@ export async function remove(playthroughId, chapterId) {
     });
 
     return result.deletedCount === 1;
+}
+
+export async function removeByIds(ids) {
+    if (ids.length === 0) return 0;
+
+    const result = await getCollection().deleteMany({ id: { $in: ids } });
+    return result.deletedCount;
 }

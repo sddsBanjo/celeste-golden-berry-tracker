@@ -1,4 +1,6 @@
 import * as playthroughRepository from "../repositories/playthroughRepository.js";
+import * as playthroughChapterRepository from "../repositories/playthroughChapterRepository.js";
+import * as sessionRepository from "../repositories/sessionRepository.js";
 
 export async function getAll(req, res) {
     const playthroughs = await playthroughRepository.getAll();
@@ -59,6 +61,11 @@ export async function remove(req, res) {
             error: `Couldn't find a playthrough of ID ${id}.`
         });
     }
+
+    // Cascade: remove the playthrough's chapter associations and their sessions
+    const associationIds = (await playthroughChapterRepository.getAllByPlaythrough(id)).map((association) => association.id);
+    await sessionRepository.removeByPlaythroughChapters(associationIds);
+    await playthroughChapterRepository.removeByIds(associationIds);
 
     res.status(204).send();
 }

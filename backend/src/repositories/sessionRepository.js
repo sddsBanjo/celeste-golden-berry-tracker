@@ -54,3 +54,13 @@ export async function remove(id) {
     const result = await getCollection().deleteOne({ id });
     return result.deletedCount === 1;
 }
+
+export async function removeByPlaythroughChapters(playthroughChapterIds) {
+    if (playthroughChapterIds.length === 0) return 0;
+
+    const result = await getCollection().deleteMany({
+        playthrough_chapter_id: { $in: playthroughChapterIds }
+    });
+
+    return result.deletedCount;
+}
